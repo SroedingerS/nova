@@ -14,7 +14,6 @@ import {
   Heart,
   Library,
   Menu,
-  MessageCircle,
   Moon,
   Palette,
   Play,
@@ -53,7 +52,8 @@ const nav = [
   { href: "#reader", label: "Читалка" },
   { href: "#start", label: "Как начать" },
   { href: `${import.meta.env.BASE_URL}guide/`, label: "Инструкция" },
-  { href: "#support", label: "Поддержать" },
+  { href: "#support", label: "Сообщество" },
+  { href: "#donate", label: "Поддержать" },
 ];
 const shot = (index: number) => asset(`screenshots/${screenshots[index].file}`);
 const date = new Intl.DateTimeFormat("ru-RU", {
@@ -1037,9 +1037,39 @@ function FAQ() {
     </section>
   );
 }
+function Community() {
+  return (
+    <section className="container community-section" id="support">
+      <div>
+        <h2>Сообщество Nova</h2>
+        <p>Откройте Telegram и нажмите «Вступить». Подтверждение администратора не требуется.</p>
+        <OutLink href={links.telegram} className="button primary">
+          Вступить в «Аудиокниги Nova» <ArrowUpRight size={17} />
+        </OutLink>
+      </div>
+      <nav className="community-links" aria-label="Группа Nova и выпуски">
+        <OutLink href={links.telegramDiscussion} className="text-link">
+          Обсуждение в Telegram <ArrowUpRight size={17} />
+        </OutLink>
+        <OutLink href={links.telegramChangelog} className="text-link">
+          Чейнджлог в Telegram <ArrowUpRight size={17} />
+        </OutLink>
+        <OutLink href={links.telegramReleases} className="text-link">
+          Релизы в Telegram <ArrowUpRight size={17} />
+        </OutLink>
+        <OutLink href={links.changelog} className="text-link">
+          История изменений на GitHub <ArrowUpRight size={17} />
+        </OutLink>
+        <OutLink href={links.forum} className="text-link">
+          Тема приложения на 4PDA <ArrowUpRight size={17} />
+        </OutLink>
+      </nav>
+    </section>
+  );
+}
 function Support() {
   return (
-    <section className="support-section" id="support">
+    <section className="support-section" id="donate">
       <div className="container">
         <div className="support-heading">
           <div>
@@ -1075,22 +1105,6 @@ function Support() {
               <br />
               бесплатной для всех.
             </small>
-          </article>
-          <article>
-            <span className="support-icon">
-              <MessageCircle size={24} />
-            </span>
-            <h3>Вопросы и ошибки</h3>
-            <p>
-              Нужна помощь с приложением? Задайте вопрос, сообщите об ошибке или
-              предложите улучшение в сообществе Nova.
-            </p>
-            <OutLink href={links.telegram} className="text-link">
-              Сообщество в Telegram <ArrowUpRight size={17} />
-            </OutLink>
-            <OutLink href={links.forum} className="text-link">
-              Тема приложения на 4PDA <ArrowUpRight size={17} />
-            </OutLink>
           </article>
           <ShareCard />
         </div>
@@ -1215,6 +1229,7 @@ export default function App() {
         </section>
         <DownloadSection />
         <FAQ />
+        <Community />
         <Support />
       </main>
       <Footer />

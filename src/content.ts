@@ -1,9 +1,14 @@
+const telegramGroup = "https://t.me/NovAudiobooks";
+
 export const links = {
   rustore: "https://www.rustore.ru/catalog/app/org.audioknigi.nova",
   github: "https://github.com/SroedingerS/AudiobooksNova-Releases",
   releases:
     "https://github.com/SroedingerS/AudiobooksNova-Releases/releases/latest",
-  telegram: "https://t.me/NovAudiobooks",
+  telegram: telegramGroup,
+  telegramDiscussion: `${telegramGroup}/701`,
+  telegramChangelog: `${telegramGroup}/163`,
+  telegramReleases: `${telegramGroup}/71`,
   forum: "https://4pda.to/forum/index.php?showtopic=1125822",
   changelog:
     "https://github.com/SroedingerS/AudiobooksNova-Releases/blob/main/CHANGELOG.md",

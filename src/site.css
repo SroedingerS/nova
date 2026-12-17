@@ -1110,6 +1110,23 @@ details > summary::-webkit-details-marker {
   font-size: 14px;
   padding: 0 30px 24px 0;
 }
+.community-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: clamp(42px, 8vw, 96px);
+  scroll-margin-top: 85px;
+}
+.community-section p {
+  margin-block: 14px 20px;
+  color: var(--muted);
+}
+.community-links {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
 .support-section {
   padding-block: 100px 80px;
   border-top: 1px solid var(--border);
@@ -1166,7 +1183,7 @@ details > summary::-webkit-details-marker {
 }
 .support-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 45px;
   margin-top: 52px;
   padding-top: 37px;
