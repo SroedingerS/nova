@@ -9,10 +9,11 @@
     "preview": "vite preview --host 127.0.0.1",
     "sync-release": "node scripts/sync-release.mjs",
     "test": "node --test scripts/release.test.mjs scripts/recommendation.test.mjs",
-    "test:guide": "node --test scripts/guide.test.mjs"
+    "test:guide": "node --test scripts/guide.test.mjs scripts/seo.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.577.0",
+    "motion": "^15.0.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

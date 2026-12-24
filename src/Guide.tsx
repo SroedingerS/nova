@@ -1,3 +1,4 @@
+import { Brand } from "./HeroExperience";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -18,6 +19,7 @@ import {
   matchesGuide,
   normalizeGuideQuery,
   type GuideCategory,
+  type GuideArticle,
 } from "./guide-data";
 import settings from "./guide-settings.json";
 import { Screenshot } from "./ReaderShowcase";
@@ -109,7 +111,7 @@ export default function Guide() {
   async function copy(id: string) {
     try {
       await navigator.clipboard.writeText(
-        new URL("#" + id, window.location.href).href,
+        new URL(topicUrl(id), window.location.href).href,
       );
       setCopied(id);
     } catch {
@@ -126,8 +128,8 @@ export default function Guide() {
       <header className="guide-header">
         <div className="container guide-header-inner">
           <a className="brand" href={base}>
-            <img src={base + "nova-icon.webp"} width="38" height="38" alt="" />
-            <span>nova.</span>
+            <Brand />
+            <span>Nova</span>
           </a>
           <span className="guide-header-label">ИНСТРУКЦИЯ</span>
           <a href={base} className="guide-home">
@@ -141,11 +143,9 @@ export default function Guide() {
       <main>
         <section className="container guide-hero">
           <div>
-            <span className="eyebrow">ОСВОИТЬСЯ. НАСТРОИТЬ. НАСЛАЖДАТЬСЯ.</span>
+            <span className="eyebrow">Путеводитель по Nova</span>
             <h1>
-              Больше историй.
-              <br />
-              <em>Меньше вопросов.</em>
+              Как пользоваться <em>Nova</em>
             </h1>
             <p>
               Ваш путеводитель по Nova. От первой книги до маленьких настроек,
@@ -321,89 +321,45 @@ export default function Guide() {
                       <ChevronDown size={18} />
                     </span>
                   </summary>
-                  <div
-                    className={`guide-article-body ${article.image ? "has-shot" : ""}`}
-                  >
-                    <div>
-                      <ol>
-                        {article.steps.map((step) => (
-                          <li key={step}>{step}</li>
-                        ))}
-                      </ol>
-                      {article.id === "updates" && (
-                        <p><a href={links.rustore} target="_blank" rel="noopener noreferrer">Открыть Nova в RuStore</a></p>
-                      )}
-                      {article.note && (
-                        <p className="guide-note">
-                          <span>НА ЗАМЕТКУ</span>
-                          {article.note}
-                        </p>
-                      )}
-                      {settings.some((s) => s.article === article.id) && (
-                        <div className="guide-controls">
-                          <h4>Где искать настройки</h4>
-                          {settings
-                            .filter((s) => s.article === article.id)
-                            .map((s) => (
-                              <div key={s.title}>
-                                <strong>{s.title}</strong>
-                                <span>
-                                  {s.path}
-                                  {s.device !== "Все устройства"
-                                    ? ` · ${s.device}`
-                                    : ""}
-                                </span>
-                              </div>
-                            ))}
-                        </div>
-                      )}
-                      <div className="guide-related">
-                        <h4>Рядом с этой темой</h4>
-                        {article.related.map((id) => (
-                          <a
-                            key={id}
-                            href={"#" + id}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              go(id);
-                            }}
-                          >
-                            {articleMap.get(id)!.title}
-                            <ArrowRight size={15} />
-                          </a>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        className="guide-copy"
-                        onClick={() => copy(article.id)}
-                      >
-                        {copied === article.id ? (
-                          <Check size={16} />
-                        ) : (
-                          <LinkIcon size={16} />
-                        )}
-                        <span aria-live="polite">
-                          {copied === article.id
-                            ? "Ссылка скопирована"
-                            : copied === "failed"
-                              ? "Ссылка на статью — в адресной строке"
-                              : "Скопировать ссылку на подсказку"}
-                        </span>
-                      </button>
+                  <ArticleBody article={article}>
+                    <div className="guide-related">
+                      <h4>Рядом с этой темой</h4>
+                      {article.related.map((id) => (
+                        <a
+                          key={id}
+                          href={"#" + id}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            go(id);
+                          }}
+                        >
+                          {articleMap.get(id)!.title}
+                          <ArrowRight size={15} />
+                        </a>
+                      ))}
                     </div>
-                    {article.image && (
-                      <Screenshot
-                        src={article.image}
-                        alt={article.title}
-                        caption={
-                          article.image.startsWith("reader/")
-                            ? "Читалка Nova 3.0.1h · снимок с эмулятора"
-                            : "Экран Nova · оформление может отличаться"
-                        }
-                      />
-                    )}
-                  </div>
+                    <button
+                      type="button"
+                      className="guide-copy"
+                      onClick={() => copy(article.id)}
+                    >
+                      {copied === article.id ? (
+                        <Check size={16} />
+                      ) : (
+                        <LinkIcon size={16} />
+                      )}
+                      <span aria-live="polite">
+                        {copied === article.id
+                          ? "Ссылка скопирована"
+                          : copied === "failed"
+                            ? "Ссылка на статью — в адресной строке"
+                            : "Скопировать ссылку на подсказку"}
+                      </span>
+                    </button>
+                    <a className="topic-link" href={topicUrl(article.id)}>
+                      Открыть отдельной страницей <ArrowUpRight size={16} />
+                    </a>
+                  </ArticleBody>
                 </details>
               ))}
             </div>
@@ -510,6 +466,117 @@ export default function Guide() {
           К началу инструкции ↑
         </a>
       </footer>
+    </div>
+  );
+}
+
+function ArticleBody({
+  article,
+  children,
+}: {
+  article: GuideArticle;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`guide-article-body ${article.image ? "has-shot" : ""}`}>
+      <div>
+        <ol>
+          {article.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        {article.id === "updates" && (
+          <p>
+            <a href={links.rustore} target="_blank" rel="noopener noreferrer">
+              Открыть Nova в RuStore
+            </a>
+          </p>
+        )}
+        {article.note && (
+          <p className="guide-note">
+            <span>НА ЗАМЕТКУ</span>
+            {article.note}
+          </p>
+        )}
+        {settings.some((s) => s.article === article.id) && (
+          <div className="guide-controls">
+            <h4>Где искать настройки</h4>
+            {settings
+              .filter((s) => s.article === article.id)
+              .map((s) => (
+                <div key={s.title}>
+                  <strong>{s.title}</strong>
+                  <span>
+                    {s.path}
+                    {s.device !== "Все устройства" ? ` · ${s.device}` : ""}
+                  </span>
+                </div>
+              ))}
+          </div>
+        )}
+        {children}
+      </div>
+      {article.image && (
+        <Screenshot
+          src={article.image}
+          alt={article.title}
+          caption={
+            article.image.startsWith("reader/")
+              ? "Читалка Nova 3.0.1h · снимок с эмулятора"
+              : "Экран Nova · оформление может отличаться"
+          }
+        />
+      )}
+    </div>
+  );
+}
+function topicUrl(id: string) {
+  return base + "guide/" + id + "/";
+}
+export function Article({ id }: { id: string }) {
+  const article = articleMap.get(id);
+  if (!article) return <Guide />;
+  const category = guideCategories.find((item) => item.id === article.category);
+  return (
+    <div className="guide-page topic" data-topic={id}>
+      <header className="guide-header">
+        <div className="container guide-header-inner">
+          <a className="brand" href={base}>
+            <Brand />
+            <span>Nova</span>
+          </a>
+          <a href={base + "guide/"} className="guide-home">
+            <Search size={16} /> Инструкция
+          </a>
+          <a href={base + "#download"} className="button small">
+            Скачать Nova
+          </a>
+        </div>
+      </header>
+      <main className="container">
+        <nav aria-label="Путь к статье">
+          <a href={base}>Nova</a> / <a href={base + "guide/"}>Инструкция</a> /{" "}
+          <span>{category?.title}</span>
+        </nav>
+        <article>
+          <h1>{article.title}</h1>
+          <p>{article.intro}</p>
+          <ArticleBody article={article}>
+            <div className="guide-related">
+              <h2>По этой теме</h2>
+              {article.related.map((next) => (
+                <a key={next} href={topicUrl(next)}>
+                  {articleMap.get(next)?.title}
+                  <ArrowRight size={17} />
+                </a>
+              ))}
+            </div>
+            <a className="topic-link" href={base + "guide/#" + article.id}>
+              <ArrowLeft size={16} /> Вернуться к инструкции
+            </a>
+          </ArticleBody>
+        </article>
+      </main>
     </div>
   );
 }

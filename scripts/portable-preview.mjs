@@ -1,11 +1,25 @@
 // Local review only. Published GitHub Pages output remains in dist/ unchanged.
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
+import { build } from "vite";
+import { guideArticles } from "../src/guide-data.ts";
+// Local file URLs cannot load separate module chunks. Bundle the guide into the entry.
+const preview = await build({
+  build: {
+    write: false,
+    rollupOptions: { output: { inlineDynamicImports: true } },
+  },
+});
+const js = preview.output.find(
+  (item) => item.type === "chunk" && item.isEntry,
+).code;
+
 await mkdir("portable-preview", { recursive: true });
 await cp("dist", "portable-preview", { recursive: true });
 for (const [page, prefix] of [
   ["index.html", "./"],
   ["guide/index.html", "../"],
+  ...guideArticles.map(({ id }) => ["guide/" + id + "/index.html", "../../"]),
 ]) {
   let html = await readFile(path.join("dist", page), "utf8");
   const scripts = [
@@ -17,15 +31,13 @@ for (const [page, prefix] of [
     ...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g),
   ];
   for (const match of scripts) {
-    const js = await readFile(
-      path.join("dist", match[1].replace(/^\/nova\//, "")),
-      "utf8",
-    );
     html = html.replace(
       match[0],
       () =>
         '<script type="module">' +
-        js.replaceAll("/nova/", prefix).replaceAll("</script", "<\\/script") +
+        js
+          .replace(/(?<=['"`])\/nova\//g, prefix)
+          .replaceAll("</script", "<\\/script") +
         "</script>",
     );
   }

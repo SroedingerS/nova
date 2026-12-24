@@ -1,137 +1,3 @@
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.reader-story {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 72px;
-  align-items: center;
-  padding-top: 120px;
-  padding-bottom: 120px;
-}
-.reader-story h2,
-.guide-hero h1 {
-  font-family: Lora, Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-}
-.reader-story h2 {
-  font-size: clamp(36px, 4.6vw, 60px);
-  margin: 24px 0;
-}
-.reader-story h2 em,
-.guide-hero h1 em {
-  font-weight: 400;
-  color: var(--accent);
-}
-.reader-lead {
-  max-width: 430px;
-  font-size: 17px;
-  line-height: 1.8;
-  color: var(--muted);
-}
-.reader-scene-buttons {
-  margin: 30px 0;
-  display: grid;
-  gap: 4px;
-}
-.reader-scene-buttons button {
-  display: flex;
-  gap: 16px;
-  text-align: left;
-  align-items: center;
-  padding: 18px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  color: var(--muted);
-}
-.reader-scene-buttons button span {
-  flex: 1;
-}
-.reader-scene-buttons button[aria-pressed="true"] {
-  border-color: #d8bd9640;
-  background: #d8bd960b;
-  color: var(--accent);
-}
-.reader-scene-buttons button:hover {
-  background: #ffffff06;
-  color: #f4efe7;
-}
-.reader-format-note {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  margin-top: 24px;
-}
-.reader-scene-stage {
-  position: relative;
-  background: #e4d6bf;
-  border-radius: 24px;
-  min-height: 700px;
-  overflow: hidden;
-  padding: 46px 32px 24px;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  color: #443a2d;
-}
-.reader-stage-decoration {
-  position: absolute;
-  left: 22px;
-  top: 30px;
-  font-family: Lora, serif;
-  font-size: 44px;
-  line-height: 1.2;
-  opacity: 0.18;
-  transform: rotate(-6deg);
-}
-.reader-device {
-  width: 252px;
-  position: relative;
-  background: #17151c;
-  border: 7px solid #29262c;
-  border-radius: 22px;
-  box-shadow: 20px 26px 50px #33291945;
-  overflow: hidden;
-}
-.reader-device img {
-  width: 100%;
-  height: auto;
-}
-.reader-device .guide-screenshot {
-  margin: 0;
-}
-.reader-scene-caption {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  margin: 28px 0 14px;
-  max-width: 370px;
-}
-.reader-scene-caption > span {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  margin-top: 5px;
-}
-.reader-scene-caption p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-}
-.reader-scene-stage > small {
-  font-size: 10px;
-  opacity: 0.65;
-}
 .guide-screenshot {
   margin: 0;
   width: 100%;
@@ -1033,5 +899,85 @@
   }
   .header .menu-button {
     display: grid;
+  }
+}
+
+.topic-link {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  margin-top: 22px;
+}
+.topic {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 82% 5%, #103350 0, transparent 54%), #040e1b;
+}
+.topic main {
+  max-width: 1020px;
+  padding-block: clamp(32px, 5vw, 72px);
+}
+.topic nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.topic nav a,
+.topic a:hover {
+  color: var(--accent);
+}
+.topic h1 {
+  font:
+    500 clamp(33px, 4.5vw, 64px)/1.13 Lora,
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  max-width: 900px;
+  margin: 27px 0 20px;
+  overflow-wrap: anywhere;
+}
+.topic article > p {
+  font-size: clamp(17px, 1.6vw, 21px);
+  max-width: 740px;
+  line-height: 1.6;
+  color: #cadaec;
+}
+.topic .guide-article-body {
+  margin-top: 34px;
+  padding: 34px 0 0;
+  gap: clamp(22px, 6vw, 84px);
+}
+.topic .guide-article-body li,
+.topic .guide-related a {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.topic .guide-controls span,
+.topic .guide-note,
+.topic .guide-controls strong {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.topic h2 {
+  font:
+    500 25px Lora,
+    serif;
+  margin: 32px 0 8px;
+}
+@media (max-width: 560px) {
+  .topic .guide-header .button {
+    display: none;
+  }
+  .topic .guide-header .guide-home {
+    gap: 7px;
+    margin-left: auto;
+    font-size: 14px;
+  }
+  .topic main {
+    width: calc(100% - 36px);
   }
 }

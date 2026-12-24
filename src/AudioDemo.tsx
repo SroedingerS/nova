@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import Atmosphere from "./Atmosphere";
+import { useImperativeHandle, useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   BookOpen,
@@ -29,7 +30,17 @@ const timeText = (seconds: number) =>
     .toString()
     .padStart(2, "0")}`;
 
-export default function AudioDemo() {
+export default function AudioDemo({
+  ref,
+  paused,
+  onPlaying,
+  onFailure,
+}: {
+  ref: React.Ref<{ toggle: () => void }>;
+  paused: boolean;
+  onPlaying: (v: boolean) => void;
+  onFailure: (v: boolean) => void;
+}) {
   const audio = useRef<HTMLAudioElement>(null);
   const graph = useRef<{
     context: AudioContext;
@@ -47,9 +58,9 @@ export default function AudioDemo() {
   const [timer, setTimer] = useState(0);
   const [timerSetting, setTimerSetting] = useState(0);
   const [equalizer, setEqualizer] = useState("normal");
-  const [chapters, setChapters] = useState(false);
+  const [settings, setSettings] = useState(false);
   const [message, setMessage] = useState(
-    "Нажмите воспроизведение, чтобы послушать живую озвучку.",
+    "Попробуйте изменить скорость или поставить таймер сна.",
   );
   useEffect(() => {
     if (audio.current) audio.current.playbackRate = speed;
@@ -118,7 +129,8 @@ export default function AudioDemo() {
   };
   const toggle = async () => {
     if (!audio.current) return;
-    if (playing) {
+    onFailure(false);
+    if (!audio.current.paused) {
       audio.current.pause();
       return;
     }
@@ -133,205 +145,90 @@ export default function AudioDemo() {
       await audio.current.play();
       setMessage("Александр Пушкин · «Метель» · читает Xenium5.");
     } catch {
+      onFailure(true);
       setMessage("Не удалось включить звук. Попробуйте снова.");
     }
   };
+  useImperativeHandle(ref, () => ({ toggle }));
+  useEffect(() => {
+    onPlaying(playing);
+  }, [playing, onPlaying]);
   return (
-    <section className="section container demo-section" id="demo">
-      <div className="demo-copy">
-        <span className="eyebrow">ПОПРОБУЙТЕ САМИ</span>
-        <h2>
-          Сначала —
-          <br />
-          <em>послушайте.</em>
-        </h2>
-        <p>
-          Послушайте фрагмент, измените скорость, сохраните место. Управление
-          расположено так же, как в Nova — всё нужное под рукой.
-        </p>
-        <SoundVisual
-          analyser={graph.current?.analyser || null}
-          playing={playing}
-        />
-        <div className="demo-explainer">
-          <Headphones size={21} />
-          <span>
-            Интерфейс по настоящему экрану Nova.
-            <br />
-            <small>Браузерная демонстрация основных настроек плеера.</small>
-          </span>
-        </div>
-        <p className="sample-credit">
-          Александр Пушкин, «Метель». Читает Xenium5.
-          <br />
-          <a
-            href="https://librivox.org/belkin-tales-by-alexander-pushkin/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Запись LibriVox
-          </a>{" "}
-          ·{" "}
-          <a
-            href="https://librivox.org/pages/public-domain/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            общественное достояние
-          </a>
-          .<br />
-          Таймер для демонстрации работает в секундах.
-        </p>
-      </div>
-      <div className="nova-player">
-        <audio
-          ref={audio}
-          src={`${import.meta.env.BASE_URL}audio/metel-xenium5.mp3`}
-          preload="metadata"
-          onLoadedMetadata={() => {
-            if (audio.current && Number.isFinite(audio.current.duration))
-              setDuration(audio.current.duration);
-          }}
-          onTimeUpdate={() => setTime(audio.current?.currentTime || 0)}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
-          onError={() =>
-            setMessage(
-              "Не удалось загрузить аудиофрагмент. Попробуйте обновить страницу.",
-            )
-          }
-        />
-        <div className="nova-player-toolbar">
-          <a href="#interface" aria-label="Посмотреть интерфейс приложения">
-            <ChevronLeft size={22} />
-          </a>
-          <BookOpen size={22} aria-hidden="true" />
-          <button
-            onClick={() => setChapters(!chapters)}
-            aria-expanded={chapters}
-            aria-label="Показать демофрагмент"
-          >
-            <List size={21} />
-            <span>1 / 1</span>
-          </button>
-          <span className="nova-demo-label">ДЕМО</span>
-          <button
-            aria-label={
-              favorite
-                ? "Убрать из избранного в демо"
-                : "Добавить в избранное в демо"
-            }
-            aria-pressed={favorite}
-            onClick={() => {
-              setFavorite(!favorite);
-              setMessage(
-                favorite
-                  ? "Убрано из избранного в этой демонстрации."
-                  : "Добавлено в избранное в этой демонстрации.",
-              );
+    <section
+      className={"chapter blizzard" + (playing ? " sounding" : "")}
+      id="demo"
+    >
+      <img
+        loading="lazy"
+        className="landscape"
+        src={import.meta.env.BASE_URL + "worlds/snow.webp"}
+        alt=""
+      />
+      <Atmosphere scene="snow" />
+      <div className="snowdrift" aria-hidden="true">
+        {Array.from({ length: 52 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 100) + "%",
+              top: ((i * 17) % 100) + "%",
+              animationDelay: -i * 0.43 + "s",
+              animationDuration: 4 + (i % 7) + "s",
             }}
-          >
-            <Heart size={22} fill={favorite ? "currentColor" : "none"} />
-          </button>
-        </div>
-        {chapters && (
-          <div className="nova-chapter-list">
-            <button
-              onClick={() => {
-                seek(0);
-                setChapters(false);
-              }}
-            >
-              1. Метель — демофрагмент <span>{timeText(duration)}</span>
-            </button>
-          </div>
-        )}
-        <div className="nova-book">
-          <div
-            className="nova-book-cover"
-            aria-label="Типографическая обложка демофрагмента «Метель»"
-          >
-            <small>
-              АЛЕКСАНДР
-              <br />
-              ПУШКИН
-            </small>
-            <strong>Метель</strong>
-            <span>ПОВЕСТИ БЕЛКИНА</span>
-            <i aria-hidden="true">❄</i>
-          </div>
-          <div className="nova-book-info">
-            <p>Фрагмент 1 из 1</p>
-            <h3>Метель</h3>
-            <span>
-              Повести покойного
-              <br />
-              Ивана Петровича Белкина
-            </span>
-            <small>Живая озвучка · русский язык</small>
-          </div>
-        </div>
-        <div className="nova-book-meta">
-          <span>Автор: Александр Пушкин</span>
-          <span>Чтец: Xenium5</span>
-        </div>
-        <div className="nova-bookmarks">
-          <button
-            onClick={() => {
-              setBookmark(time);
-              setMessage(
-                `Место сохранено: ${timeText(time)}. Кнопка «Мои закладки» вернёт вас сюда.`,
-              );
-            }}
-          >
-            <Bookmark size={19} />
-            Сохранить место
-          </button>
-          <button
-            onClick={() => {
-              if (bookmark === null)
-                setMessage("Закладок пока нет. Нажмите «Сохранить место».");
-              else {
-                seek(bookmark);
-                setMessage(`Возвращение к закладке ${timeText(bookmark)}.`);
-              }
-            }}
-          >
-            <List size={19} />
-            Мои закладки {bookmark !== null && <Check size={14} />}
-          </button>
-        </div>
-        <div className="nova-series">
-          <ChevronLeft size={17} />
-          <span>Повести Белкина</span>
-          <ChevronRight size={17} />
-        </div>
-        <div className="nova-progress-card">
-          <div className="nova-progress-title">
-            <span>Прогресс фрагмента</span>
-            <strong>{Math.round((time / duration) * 100)}%</strong>
-          </div>
-          <label className="sr-only" htmlFor="demo-progress">
-            Позиция воспроизведения
-          </label>
-          <input
-            id="demo-progress"
-            className="nova-progress"
-            type="range"
-            min="0"
-            max={duration}
-            step=".1"
-            value={time}
-            onChange={(event) => seek(Number(event.target.value))}
           />
-          <div className="nova-times">
-            <span>{timeText(time)}</span>
-            <span>{timeText(duration)}</span>
+        ))}
+      </div>
+      <div className="folio">
+        <div className="player-sheet">
+          <div className="chapter-kicker">
+            <Headphones size={19} />
+            Глава I · Плеер
           </div>
-          <div className="nova-remaining">
-            <span>До конца фрагмента:</span>
-            <strong>{timeText(duration - time)}</strong>
+          <h2>Метель</h2>
+          <p className="byline">
+            Александр Пушкин <span>·</span> Читает Xenium5
+          </p>
+          <audio
+            ref={audio}
+            src={`${import.meta.env.BASE_URL}audio/metel-xenium5.mp3`}
+            preload="metadata"
+            onLoadedMetadata={() => {
+              if (audio.current && Number.isFinite(audio.current.duration))
+                setDuration(audio.current.duration);
+            }}
+            onTimeUpdate={() => setTime(audio.current?.currentTime || 0)}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            onError={() =>
+              setMessage(
+                "Не удалось загрузить аудиофрагмент. Попробуйте обновить страницу.",
+              )
+            }
+          />
+          <div className="score">
+            <SoundVisual
+              analyser={graph.current?.analyser || null}
+              playing={playing}
+              paused={paused}
+            />
+            <label className="sr-only" htmlFor="demo-progress">
+              Позиция воспроизведения
+            </label>
+            <input
+              id="demo-progress"
+              className="nova-progress"
+              type="range"
+              min="0"
+              max={duration}
+              step=".1"
+              value={time}
+              onChange={(event) => seek(Number(event.target.value))}
+            />
+            <div className="nova-times">
+              <span>{timeText(time)}</span>
+              <span>{timeText(duration)}</span>
+            </div>
           </div>
           <div className="nova-controls">
             <button aria-label="В начало фрагмента" onClick={() => seek(0)}>
@@ -378,79 +275,194 @@ export default function AudioDemo() {
               <SkipForward size={23} />
             </button>
           </div>
-        </div>
-        <div className="nova-settings">
-          <label>
-            <Gauge size={20} />
-            <span>Скорость</span>
-            <select
-              aria-label="Скорость воспроизведения"
-              value={speed}
-              onChange={(event) => setSpeed(Number(event.target.value))}
-            >
-              {[0.75, 1, 1.25, 1.5, 2].map((value) => (
-                <option key={value} value={value}>
-                  {value}×
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <Moon size={20} />
-            <span>Таймер</span>
-            <select
-              aria-label="Демонстрационный таймер сна"
-              value={timer > 0 ? timerSetting : 0}
-              onChange={(event) => {
-                setTimerSetting(Number(event.target.value));
-                setTimer(Number(event.target.value));
+          <div className="tools">
+            <button
+              aria-label="Избранное в демо"
+              aria-pressed={favorite}
+              onClick={() => {
+                setFavorite(!favorite);
                 setMessage(
-                  Number(event.target.value)
-                    ? "Таймер остановит звук через выбранное число секунд."
-                    : "Таймер отключён.",
+                  favorite
+                    ? "Убрано из избранного."
+                    : "Добавлено в избранное на время демонстрации.",
                 );
               }}
             >
-              <option value="0">Выкл.</option>
-              <option value="15">15 сек.</option>
-              <option value="30">30 сек.</option>
-            </select>
-            {timer > 0 && <small>{timer}с</small>}
-          </label>
-          <label>
-            <Volume2 size={20} />
-            <span>Громкость</span>
-            <input
-              aria-label="Громкость"
-              type="range"
-              min="0"
-              max="1"
-              step=".05"
-              value={volume}
-              onChange={(event) => setVolume(Number(event.target.value))}
-            />
-          </label>
-          <label>
-            <SlidersHorizontal size={20} />
-            <span>Эквалайзер</span>
-            <select
-              aria-label="Эквалайзер демоплеера"
-              value={equalizer}
-              onChange={(event) => {
-                void configureEq(event.target.value).catch(() =>
-                  setMessage("Эквалайзер недоступен в этом браузере."),
-                );
-              }}
+              <Heart size={18} fill={favorite ? "currentColor" : "none"} />
+            </button>
+            <div className="nova-bookmarks">
+              <button
+                onClick={() => {
+                  setBookmark(time);
+                  setMessage(
+                    `Место сохранено: ${timeText(time)}. Кнопка «Мои закладки» вернёт вас сюда.`,
+                  );
+                }}
+              >
+                <Bookmark size={19} />
+                Закладка
+              </button>
+              <button
+                onClick={() => {
+                  if (bookmark === null)
+                    setMessage("Закладок пока нет. Нажмите «Закладка».");
+                  else {
+                    seek(bookmark);
+                    setMessage(`Возвращение к закладке ${timeText(bookmark)}.`);
+                  }
+                }}
+              >
+                <List size={19} />
+                Мои закладки {bookmark !== null && <Check size={14} />}
+              </button>
+            </div>
+
+            <button
+              className="mix"
+              aria-controls="mix-panel"
+              aria-expanded={settings}
+              onClick={() => setSettings(!settings)}
             >
-              <option value="normal">Обычный</option>
-              <option value="warm">Тёплый</option>
-              <option value="clear">Чёткий</option>
-            </select>
-          </label>
+              <SlidersHorizontal size={17} />
+              Звук и таймер
+            </button>
+          </div>
+
+          <div
+            id="mix-panel"
+            className="mix-reveal"
+            inert={!settings}
+            aria-hidden={!settings}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSettings(false);
+                document
+                  .querySelector<HTMLButtonElement>(".mix")
+                  ?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <div>
+              <div className="nova-settings">
+                <div
+                  role="group"
+                  aria-label="Скорость воспроизведения"
+                  className="tune-row"
+                >
+                  <span>
+                    <Gauge size={17} />
+                    Скорость
+                  </span>
+                  <div>
+                    {[0.75, 1, 1.25, 1.5, 2].map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        aria-pressed={speed === n}
+                        onClick={() => setSpeed(n)}
+                      >
+                        {n}×
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Демонстрационный таймер сна"
+                  className="tune-row"
+                >
+                  <span>
+                    <Moon size={17} />
+                    Таймер {timer > 0 && <small>{timer} с</small>}
+                  </span>
+                  <div>
+                    {[0, 15, 30].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={(timer > 0 ? timerSetting : 0) === n}
+                        onClick={() => {
+                          setTimerSetting(n);
+                          setTimer(n);
+                          setMessage(
+                            n
+                              ? "Звук выключится через " +
+                                  n +
+                                  " секунд воспроизведения."
+                              : "Таймер отключён.",
+                          );
+                        }}
+                      >
+                        {n ? n + " сек." : "Выкл."}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Эквалайзер демоплеера"
+                  className="tune-row"
+                >
+                  <span>
+                    <SlidersHorizontal size={17} />
+                    Эквалайзер
+                  </span>
+                  <div>
+                    {[
+                      ["normal", "Обычный"],
+                      ["warm", "Тёплый"],
+                      ["clear", "Чёткий"],
+                    ].map(([value, label]) => (
+                      <button
+                        type="button"
+                        key={value}
+                        aria-pressed={equalizer === value}
+                        onClick={() => {
+                          void configureEq(value).catch(() =>
+                            setMessage(
+                              "Эквалайзер недоступен в этом браузере.",
+                            ),
+                          );
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label className="tune-row loudness">
+                  <span>
+                    <Volume2 size={17} />
+                    Громкость
+                  </span>
+                  <div>
+                    <input
+                      aria-label="Громкость"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step=".05"
+                      value={volume}
+                      onChange={(e) => setVolume(Number(e.target.value))}
+                    />
+                    <output>{Math.round(volume * 100)}%</output>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+          <p className="nova-player-status" role="status">
+            {message}
+          </p>
         </div>
-        <p className="nova-player-status" role="status">
-          {message}
-        </p>
+        <a
+          className="credit"
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://librivox.org/belkin-tales-by-alexander-pushkin/"
+        >
+          Фрагмент · LibriVox ↗
+        </a>
       </div>
     </section>
   );
