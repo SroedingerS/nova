@@ -16,6 +16,7 @@ export default function Atmosphere({
     const section = canvas.closest("section")!;
     const art = section.querySelector<HTMLImageElement>(".landscape")!;
     if (!g || !art) return;
+    const compact = matchMedia("(max-width: 760px)");
     let w = 0,
       h = 0,
       x0 = 0,
@@ -29,6 +30,7 @@ export default function Atmosphere({
       Math.random(),
       Math.random(),
     ]);
+    const snow = dust.slice(0, 30);
     const onResize = () => {
       const { width, height } = art.getBoundingClientRect();
       if (!width || !height || !visible) return;
@@ -118,6 +120,20 @@ export default function Atmosphere({
           }
           break;
         case "train":
+          if (compact.matches) {
+            glow(0.636, 0.405, 0.048, 0.22 + 0.06 * Math.sin(t * 1.2));
+            for (const [x, y, depth] of snow) {
+              const fall = (y + t * (0.019 + 0.027 * depth)) % 1;
+              fleck(
+                x - 0.045 * fall + 0.011 * Math.sin(t + TAU * x),
+                fall,
+                0.45 + 0.95 * depth,
+                Math.sin(Math.PI * fall) * (0.32 + 0.35 * depth),
+                "#c5e5ff",
+              );
+            }
+            break;
+          }
           glow(0.636, 0.405, 0.085, 0.38 + 0.15 * Math.cos(t * 3));
           glow(0.695, 0.139, 0.1, 0.34 * flicker);
           for (const [i, k, r] of dust) {

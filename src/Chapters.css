@@ -1023,16 +1023,20 @@
     max-width: 480px;
     margin-inline: auto;
   }
-  .chapter .landscape {
-    object-fit: cover;
+  .chapter {
+    --mobile-art-height: clamp(260px, 78vw, 460px);
+  }
+  .chapter .landscape,
+  .chapter .atmosphere {
+    height: var(--mobile-art-height);
   }
   .blizzard,
   .train {
+    --mobile-art-height: clamp(330px, 90vw, 530px);
     padding-top: clamp(300px, 81vw, 480px);
   }
   .blizzard .landscape,
   .train .landscape {
-    height: clamp(330px, 90vw, 530px);
     object-position: 13% center;
     mask-image: linear-gradient(transparent, black 24%, black 69%, transparent);
   }
@@ -1064,7 +1068,6 @@
   }
   .hearth .landscape {
     object-position: 73% center;
-    mask-image: linear-gradient(transparent, black 53%, black 86%, transparent);
   }
   .hearth .story-intro > p {
     margin-bottom: 18px;
@@ -1081,7 +1084,16 @@
   }
   .observatory .landscape,
   .epilogue .landscape {
-    object-fit: fill;
+    object-fit: cover;
+  }
+  .observatory {
+    --mobile-art-height: clamp(420px, 108vw, 620px);
+  }
+  .observatory .landscape {
+    object-position: center 48%;
+  }
+  .epilogue .landscape {
+    object-position: 57% center;
   }
   .legend p {
     font-size: 13px;
@@ -1119,7 +1131,8 @@
     gap: 10px;
   }
   .index-room .landscape {
-    opacity: 0.42;
+    opacity: 0.6;
+    object-position: 73% center;
   }
   .epilogue .landscape {
     opacity: 0.6;

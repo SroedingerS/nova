@@ -86,14 +86,15 @@ body:has(.vista.in-view, .blizzard.in-view) .floating-pause {
   }
 }
 @media (max-width: 760px) {
-  .blizzard .atmosphere,
-  .train .atmosphere {
-    height: clamp(330px, 90vw, 530px);
-  }
   .floating-pause {
     bottom: 12px;
     left: 12px;
     font-size: 12px;
+  }
+}
+@media (max-width: 760px), (max-width: 970px) and (pointer: coarse) {
+  .flight {
+    display: none;
   }
 }
 @media (max-width: 600px) and (max-height: 530px) {

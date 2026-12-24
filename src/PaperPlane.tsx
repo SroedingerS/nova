@@ -8,6 +8,9 @@ export default function PaperPlane() {
     const el = ref.current,
       ctx = el?.getContext("2d");
     if (!el || !ctx) return;
+    const compact = matchMedia(
+      "(max-width: 760px), (max-width: 970px) and (pointer: coarse)",
+    );
     let raf = 0,
       last = 0,
       previousY = scrollY,
@@ -116,18 +119,29 @@ export default function PaperPlane() {
     const scroll = () => {
       const now = performance.now(),
         delta = window.scrollY - previousY;
+      previousY = scrollY;
+      if (compact.matches) return;
       if (!delta) return;
       scrollSpeed = (1000 * delta) / Math.min(64, Math.max(8, now - lastInput));
       lastInput = now;
-      previousY = scrollY;
       if (!raf) {
         last = now;
         raf = requestAnimationFrame(draw);
       }
     };
+    const onViewportChange = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      opacity = 0;
+      lastInput = 0;
+      previousY = scrollY;
+      el.style.opacity = "0";
+    };
+    compact.addEventListener("change", onViewportChange);
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", scroll);
+      compact.removeEventListener("change", onViewportChange);
       cancelAnimationFrame(raf);
     };
   }, []);
